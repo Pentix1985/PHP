@@ -1,0 +1,22 @@
+{
+    "name": "red/project",
+    "autoload": {
+        "psr-4": {
+            "Project\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "a.polyakin",
+            "email": "kgb85@mail.ru"
+        }
+    ],
+    "require": {
+        "fakerphp/faker": "^1.24",
+        "ext-pdo": "*",
+        "symfony/polyfill-uuid": "^1.33"
+    },
+    "require-dev": {
+        "roave/security-advisories": "dev-latest"
+    }
+}
