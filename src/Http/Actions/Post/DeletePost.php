@@ -1,0 +1,39 @@
+<?php
+
+namespace Project\Http\Actions\Post;
+
+use Project\Exceptions\HttpException;
+use Project\Exceptions\InvalidArgumentException;
+use Project\Exceptions\PostNotFoundException;
+use Project\Http\Actions\ActionsInterface;
+use Project\Http\ErrorResponse;
+use Project\Http\Request;
+use Project\Http\Response;
+use Project\Http\SuccessfulResponse;
+use Project\Repositories\PostsRepositoryInterface;
+use Project\UUID;
+
+class DeletePost implements ActionsInterface
+{
+    public function __construct(
+        private PostsRepositoryInterface $postsRepository
+    ){}
+    public function handle(Request $request): Response
+    {
+        try {
+            $postUUID = new UUID($request -> query('post_uuid'));
+        } catch (HttpException | InvalidArgumentException $e) {
+            return new ErrorResponse($e->getMessage());
+        }
+
+        try {
+            $this->postsRepository->deletePostByUUID($postUUID);
+        } catch (PostNotFoundException $e) {
+            return new ErrorResponse($e->getMessage());
+        }
+
+        return new SuccessfulResponse([
+            'post_uuid' => (string)$postUUID,
+        ]);
+    }
+}

@@ -9,9 +9,12 @@ class Post
         private UUID $postAuthorUUID,
         private string $title,
         private string $text
-    ) {}
+    )
+    {
+    }
 
-    public function __toString() {
+    public function __toString()
+    {
         return 'Post title: ' . $this->title . ' - Post text: ' . $this->text;
     }
 
@@ -23,7 +26,8 @@ class Post
         return $this->postAuthorUUID;
     }
 
-    public function getPostUUID(): UUID {
+    public function getPostUUID(): UUID
+    {
         return $this->postUUID;
     }
 
@@ -34,6 +38,11 @@ class Post
     {
         return $this->title;
     }
+
+//    public function getPostAuthor(): Person
+//    {
+//        return $this->person;
+//    }
 
     public function getText(): string {
         return $this->text;

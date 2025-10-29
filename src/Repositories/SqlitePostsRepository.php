@@ -5,6 +5,8 @@ namespace Project\Repositories;
 use PDO;
 use Project\Exceptions\InvalidArgumentException;
 use Project\Exceptions\PostNotFoundException;
+use Project\Exceptions\UserNotFoundException;
+use Project\Person;
 use Project\UUID;
 use Project\Post;
 
@@ -17,6 +19,7 @@ class SqlitePostsRepository implements PostsRepositoryInterface
     /**
      * @throws PostNotFoundException
      * @throws InvalidArgumentException
+     * @throws UserNotFoundException
      */
     public function getPostByUUID(UUID $uuid): Post {
         $statement = $this->connection->prepare(
@@ -27,17 +30,30 @@ class SqlitePostsRepository implements PostsRepositoryInterface
             ':uuid' => (string)$uuid,
         ]);
 
+        return $this->getPost($statement, $uuid);
+    }
+
+    /**
+     * @throws InvalidArgumentException
+     * @throws PostNotFoundException
+     * @throws UserNotFoundException
+     */
+    private function getPost(\PDOStatement $statement, string $postUuId): Post
+    {
         $result = $statement->fetch(PDO::FETCH_ASSOC);
 
         if ($result === false) {
             throw new PostNotFoundException(
-               message: "Post not found: $uuid",
+                message: "Post not found: $postUuId",
             );
         }
 
+//        $userRepository = new SqliteUsersRepository($this->connection);
+//        $user = $userRepository->getPersonByUUID($result['post_author_uuid']);
+
         return new Post(
             new UUID($result['post_uuid']),
-            new UUID($result['post_author_uuid']),
+            new UUID($result['post_uuid']),
             $result['post_title'],
             $result['post_text']
         );
@@ -57,6 +73,19 @@ class SqlitePostsRepository implements PostsRepositoryInterface
             ':post_author_uuid' =>  $post->getPostAuthorUUID(),
             ':post_title' =>  $post->getTitle(),
             ':post_text' =>  $post->getText()
+        ]);
+    }
+
+    public function deletePostByUUID(UUID $postUUID): void
+    {
+        $statement = $this->connection->prepare(
+            'DELETE FROM 
+                        posts
+                    WHERE post_uuid = :post_uuid'
+        );
+
+        $statement->execute([
+            ':post_uuid' => (string)$postUUID,
         ]);
     }
 }

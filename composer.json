@@ -2,7 +2,8 @@
     "name": "red/project",
     "autoload": {
         "psr-4": {
-            "Project\\": "src/"
+            "Project\\": "src/",
+            "ProjectTests\\": "tests/"
         }
     },
     "authors": [
@@ -12,11 +13,15 @@
         }
     ],
     "require": {
-        "fakerphp/faker": "^1.24",
         "ext-pdo": "*",
         "symfony/polyfill-uuid": "^1.33"
     },
     "require-dev": {
-        "roave/security-advisories": "dev-latest"
+        "fakerphp/faker": "^1.24",
+        "roave/security-advisories": "dev-latest",
+        "phpunit/phpunit": "^9.6"
+    },
+    "scripts": {
+        "test": "phpunit tests --testdox --colors"
     }
 }

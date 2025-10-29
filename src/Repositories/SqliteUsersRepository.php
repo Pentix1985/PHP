@@ -40,7 +40,7 @@ class SqliteUsersRepository implements UsersRepositoryInterface
      */
     public function getPersonByUUID(UUID $uuid): Person {
         $statement = $this->connection->prepare(
-            'SELECT * FROM users WHERE uuid = ?'
+            'SELECT * FROM users WHERE uuid = :uuid'
         );
 
         $statement->execute([
