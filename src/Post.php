@@ -39,11 +39,6 @@ class Post
         return $this->title;
     }
 
-//    public function getPostAuthor(): Person
-//    {
-//        return $this->person;
-//    }
-
     public function getText(): string {
         return $this->text;
     }

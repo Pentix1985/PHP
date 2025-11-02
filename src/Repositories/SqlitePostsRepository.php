@@ -48,12 +48,9 @@ class SqlitePostsRepository implements PostsRepositoryInterface
             );
         }
 
-//        $userRepository = new SqliteUsersRepository($this->connection);
-//        $user = $userRepository->getPersonByUUID($result['post_author_uuid']);
-
         return new Post(
             new UUID($result['post_uuid']),
-            new UUID($result['post_uuid']),
+            new UUID($result['post_author_uuid']),
             $result['post_title'],
             $result['post_text']
         );
