@@ -27,13 +27,13 @@ class CreateComment implements ActionsInterface
     public function handle(Request $request): Response
     {
         try {
-            $commentAuthorUUID = new UUID($request->jsonBodyField('author_uuid'));
+            $commentAuthorUUID = new UUID($request->jsonBodyField('comment_author_uuid'));
         } catch (HttpException | InvalidArgumentException $e) {
             return new ErrorResponse($e->getMessage());
         }
 
         try {
-            $this->usersRepository->getPersonByUUID($commentAuthorUUID);
+            $user = $this->usersRepository->getPersonByUUID($commentAuthorUUID);
         } catch (UserNotFoundException $e) {
             return new ErrorResponse($e->getMessage());
         }
@@ -45,8 +45,14 @@ class CreateComment implements ActionsInterface
         }
 
         try {
-            $this->postsRepository->getPostByUUID($postUUID);
+            $post = $this->postsRepository->getPostByUUID($postUUID);
         } catch (PostNotFoundException $e) {
+            return new ErrorResponse($e->getMessage());
+        }
+
+        try {
+            $commentText = $request->jsonBodyField('comment_text');
+        } catch (\JsonException | HttpException $e) {
             return new ErrorResponse($e->getMessage());
         }
 
@@ -55,9 +61,9 @@ class CreateComment implements ActionsInterface
         try {
             $comment = new Comment(
                 $newCommentUuid,
-                $commentAuthorUUID,
-                $postUUID,
-                $request->jsonBodyField('comment_text')
+                $user,
+                $post,
+                $commentText
             );
         } catch (HttpException $e) {
             return new ErrorResponse($e->getMessage());

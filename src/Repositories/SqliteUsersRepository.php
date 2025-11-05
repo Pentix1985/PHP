@@ -16,6 +16,34 @@ class SqliteUsersRepository implements UsersRepositoryInterface
         private PDO $connection
     ){}
 
+    public function updatePersonInfo(array $personNewProps): void
+    {
+        $preparedSetRequest = [];
+
+        foreach ($personNewProps as $name => $value) {
+            $str = $name . ' = :' . $name;
+            array_push($preparedSetRequest, $str);
+        }
+
+        $str = implode(',', $preparedSetRequest);
+
+        $statement = $this->connection->prepare(
+            "UPDATE users
+                    SET 
+                       $str
+                    WHERE users.uuid = :uuid"
+        );
+
+        $executeSetRequest = [];
+
+        foreach ($personNewProps as $name => $value) {
+            $str = ':' . $name;
+            $executeSetRequest[$str] = $value;
+        }
+
+        $statement->execute($executeSetRequest);
+    }
+
     public function savePerson(Person $user): void
     {
         // Подготавливаем запрос
@@ -31,6 +59,17 @@ class SqliteUsersRepository implements UsersRepositoryInterface
             ':last_name' => $user->getFullName()->getLastName(),
             ':uuid' => (string)$user->getUUID(),
             ':username' => $user->getPersonName()
+        ]);
+    }
+
+    public function deletePerson(UUID $uuid): void
+    {
+        $statement = $this->connection->prepare(
+            "DELETE FROM users WHERE uuid = :uuid"
+        );
+
+        $statement->execute([
+           ':uuid' => (string)$uuid
         ]);
     }
 

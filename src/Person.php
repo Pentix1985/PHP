@@ -18,6 +18,10 @@ class Person
         return $this->uuid;
     }
 
+    public function getUUIDString(): string {
+        return (string)$this->uuid;
+    }
+
     public function getFullName(): Name {
         return $this->name;
     }

@@ -52,6 +52,16 @@ class CreateUserCommandTest extends TestCase
             {
                 throw new UserNotFoundException("Not found");
             }
+
+            public function updatePersonInfo(array $personNewProps): void
+            {
+                // TODO: Implement updatePersonInfo() method.
+            }
+
+            public function deletePerson(UUID $uuid): void
+            {
+                // TODO: Implement deletePerson() method.
+            }
         };
     }
 
@@ -122,6 +132,16 @@ class CreateUserCommandTest extends TestCase
             public function wasCalled(): bool
             {
                 return $this->called;
+            }
+
+            public function updatePersonInfo(array $personNewProps): void
+            {
+                // TODO: Implement updatePersonInfo() method.
+            }
+
+            public function deletePerson(UUID $uuid): void
+            {
+                // TODO: Implement deletePerson() method.
             }
         };
         // Передаём наш мок в команду

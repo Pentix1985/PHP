@@ -31,7 +31,7 @@ class CreatePost implements ActionsInterface
         }
 
         try {
-            $this->usersRepository->getPersonByUUID($authorUuid);
+            $person = $this->usersRepository->getPersonByUUID($authorUuid);
         } catch (UserNotFoundException $e) {
             return new ErrorResponse($e->getMessage());
         }
@@ -41,7 +41,7 @@ class CreatePost implements ActionsInterface
         try {
             $post = new Post(
                 $newPostUuid,
-                $authorUuid,
+                $person,
                 $request -> jsonBodyField('post_title'),
                 $request -> jsonBodyField('post_text')
             );

@@ -1,10 +1,12 @@
 <?php
 
 use Project\Container\DIContainer;
+use Project\Repositories\CommentsRepositoryInterface;
 use Project\Repositories\LikesCommentRepositoryInterface;
 use Project\Repositories\LikesPostRepositoryInterface;
 use Project\Repositories\PostsRepositoryInterface;
 use Project\Repositories\SqliteCommentLikesRepository;
+use Project\Repositories\SqliteCommentsRepository;
 use Project\Repositories\SqlitePostLikesRepository;
 use Project\Repositories\SqlitePostsRepository;
 use Project\Repositories\SqliteUsersRepository;
@@ -38,6 +40,11 @@ $container->bind(
 $container->bind(
     LikesCommentRepositoryInterface::class,
     SqliteCommentLikesRepository::class
+);
+
+$container->bind(
+    CommentsRepositoryInterface::class,
+    SqliteCommentsRepository::class
 );
 
 return $container;

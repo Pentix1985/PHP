@@ -1,9 +1,14 @@
 <?php
 
 use Project\Exceptions\AppException;
+use Project\Http\Actions\Comment\CreateComment;
+use Project\Http\Actions\Comment\FindCommentByUuid;
 use Project\Http\Actions\Like\AddCommentLike;
 use Project\Http\Actions\Like\AddPostLike;
+use Project\Http\Actions\Person\CreatePerson;
+use Project\Http\Actions\Person\DeletePerson;
 use Project\Http\Actions\Person\FindByPersonName;
+use Project\Http\Actions\Person\UpdatePerson;
 use Project\Http\Actions\Post\CreatePost;
 use Project\Http\Actions\Post\FindPostByUuid;
 use Project\Http\ErrorResponse;
@@ -32,18 +37,28 @@ try {
     return;
 }
 
+// CRUD
 // Ассоциируем маршруты с именами классов действий,
 // вместо готовых объектов
 $routes = [
     'GET' => [
         '/users/show' => FindByPersonName::class,
         '/posts/show' => FindPostByUuid::class,
+        '/comments/show' => FindCommentByUuid::class,
     ],
     'POST' => [
+        '/users/create' => CreatePerson::class,
         '/posts/create' => CreatePost::class,
+        '/comments/create' => CreateComment::class,
         '/liked_post/create' => AddPostLike::class,
         '/liked_comment/create' => AddCommentLike::class
     ],
+    'PATCH' => [
+        '/users/update' => UpdatePerson::class
+    ],
+    'DELETE' => [
+        '/users/delete' => DeletePerson::class
+    ]
 ];
 
 if (!array_key_exists($method, $routes)) {

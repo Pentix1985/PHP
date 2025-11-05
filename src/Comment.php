@@ -5,8 +5,8 @@ class Comment
 {
     public function __construct(
         private UUID $commentUUID,
-        private UUID $commentAuthorUUID,
-        private UUID $postUUID,
+        private Person $person,
+        private Post $post,
         private string $text
     ) {}
 
@@ -19,12 +19,18 @@ class Comment
         return $this->commentUUID;
     }
 
-    public function getCommentAuthorUUID(): UUID {
-        return $this->commentAuthorUUID;
+    public function getPerson(): Person
+    {
+        return $this->person;
     }
 
-    public function getPostUUID(): UUID {
-        return $this->postUUID;
+    public function getCommentUUIDString(): string
+    {
+        return (string)$this->commentUUID;
+    }
+
+    public function getPost(): Post {
+        return $this->post;
     }
 
     public function getText(): string {

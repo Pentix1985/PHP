@@ -43,4 +43,14 @@ class InMemoryUsersRepository implements UsersRepositoryInterface
         }
         throw new UserNotFoundException("User not found: $personName");
     }
+
+    public function updatePersonInfo(array $personNewProps): void
+    {
+        // TODO: Implement updatePersonInfo() method.
+    }
+
+    public function deletePerson(UUID $uuid): void
+    {
+        // TODO: Implement deletePerson() method.
+    }
 }

@@ -3,6 +3,8 @@
 namespace ProjectTests;
 
 use PHPUnit\Framework\TestCase;
+use Project\Name;
+use Project\Person;
 use Project\Post;
 use Project\UUID;
 
@@ -12,7 +14,14 @@ class PostTest extends TestCase
     {
         $post = new Post(
             UUID::random(),
-            UUID::random(),
+            new Person(
+                UUID::random(),
+                'John Doe',
+                new Name(
+                    'Ivan',
+                    'Pozdnakov'
+                ),
+            ),
             'TitlePost',
             'PostText'
         );
@@ -27,12 +36,19 @@ class PostTest extends TestCase
         $authorUUID = UUID::random();
         $post = new Post(
             UUID::random(),
-            $authorUUID,
+            new Person(
+                $authorUUID,
+                'John Doe',
+                new Name(
+                    'Ivan',
+                    'Pozdnakov'
+                ),
+            ),
             'TitlePost',
             'PostText'
         );
 
-        $result = $post->getPostAuthorUUID();
+        $result = $post->getPostPerson()->getUUID();
 
         $this->assertInstanceOf(UUID::class, $result);
         $this->assertSame($authorUUID, $result);
@@ -43,7 +59,14 @@ class PostTest extends TestCase
         $postUUID = UUID::random();
         $post = new Post(
             $postUUID,
-            UUID::random(),
+            new Person(
+                UUID::random(),
+                'John Doe',
+                new Name(
+                    'Ivan',
+                    'Pozdnakov'
+                ),
+            ),
             'TitlePost',
             'PostText'
         );
@@ -54,11 +77,39 @@ class PostTest extends TestCase
         $this->assertSame($postUUID, $result);
     }
 
+    public function testIsGetPostUUIDStringReturnCorrectString(): void
+    {
+        $postUUID = UUID::random();
+        $post = new Post(
+            $postUUID,
+            new Person(
+                UUID::random(),
+                'John Doe',
+                new Name(
+                    'Ivan',
+                    'Pozdnakov'
+                ),
+            ),
+            'TitlePost',
+            'PostText'
+        );
+
+        $result = $post->getPostUUIDString();
+        $this->assertSame((string)$postUUID, $result);
+    }
+
     public function testIsGetTitleReturnPostTtitle(): void
     {
         $post = new Post(
             UUID::random(),
-            UUID::random(),
+            new Person(
+                UUID::random(),
+                'John Doe',
+                new Name(
+                    'Ivan',
+                    'Pozdnakov'
+                ),
+            ),
             'TitlePost',
             'PostText'
         );
@@ -72,7 +123,14 @@ class PostTest extends TestCase
     {
         $post = new Post(
             UUID::random(),
-            UUID::random(),
+            new Person(
+                UUID::random(),
+                'John Doe',
+                new Name(
+                    'Ivan',
+                    'Pozdnakov'
+                ),
+            ),
             'TitlePost',
             'PostText'
         );

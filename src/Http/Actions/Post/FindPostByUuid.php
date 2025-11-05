@@ -33,9 +33,10 @@ class FindPostByUuid implements ActionsInterface
         }
 
         return new SuccessfulResponse([
-            'post_uuid' => $post->getPostUUID(),
-            'author_name' => $post->getPostAuthor()->getFullName()->getFirstName(),
-            'author_last_name' => $post->getPostAuthor()->getFullName()->getLastName(),
+            'post_uuid' => $post->getPostUUIDString(),
+            'author_name' => $post->getPostPerson()->getPersonName(),
+            'author_first_name' => $post->getPostPerson()->getFullName()->getFirstName(),
+            'author_last_name' => $post->getPostPerson()->getFullName()->getLastName(),
             'post_title' => $post->getTitle(),
             'post_text' => $post->getText(),
         ]);

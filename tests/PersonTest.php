@@ -24,6 +24,23 @@ class PersonTest extends TestCase
         $this->assertSame($result, 'Person MEGANAME');
     }
 
+    public function testIsPersonReturnUUIDString(): void
+    {
+        $uuidString = UUID::random();
+        $person = new Person(
+            $uuidString,
+            'Person MEGANAME',
+            new Name(
+                'Ivan',
+                'Petrov'
+            )
+        );
+
+        $result = $person->getUUIDString();
+
+        $this->assertSame($result, (string) $uuidString);
+    }
+
     public function testIsPersonGetGetUUIDReturnUUID(): void
     {
         $uuid = UUID::random();

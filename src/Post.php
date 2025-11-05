@@ -6,7 +6,7 @@ class Post
 {
     public function __construct(
         private UUID $postUUID,
-        private UUID $postAuthorUUID,
+        private Person $person,
         private string $title,
         private string $text
     )
@@ -18,17 +18,19 @@ class Post
         return 'Post title: ' . $this->title . ' - Post text: ' . $this->text;
     }
 
-    /**
-     * @return UUID
-     */
-    public function getPostAuthorUUID(): UUID
+    public function getPostPerson(): Person
     {
-        return $this->postAuthorUUID;
+        return $this->person;
     }
 
     public function getPostUUID(): UUID
     {
         return $this->postUUID;
+    }
+
+    public function getPostUUIDString(): string
+    {
+        return (string)$this->postUUID;
     }
 
     /**

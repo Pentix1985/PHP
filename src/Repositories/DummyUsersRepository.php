@@ -28,4 +28,14 @@ class DummyUsersRepository implements UsersRepositoryInterface
             new Name("first", "last")
         );
     }
+
+    public function updatePersonInfo(array $personNewProps): void
+    {
+        // TODO: Implement updatePersonInfo() method.
+    }
+
+    public function deletePerson(UUID $uuid): void
+    {
+        // TODO: Implement deletePerson() method.
+    }
 }
