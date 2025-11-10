@@ -2,14 +2,14 @@
 
 namespace Project\Repositories;
 
-use Project\Like;
+use Project\PostLike;
 use Project\UUID;
 
 interface LikesPostRepositoryInterface
 {
-    public function saveLike(Like $like): void;
+    public function savePostLike(PostLike $like): void;
 
-    public function getLikesByPostUuid(UUID $postUUID): array;
+    public function getPostLikesByPostUuid(UUID $postUUID): array;
 
-    public function deleteLikeByPostUuid(UUID $postUUID): void;
+    public function deletePostLikeByPostUuid(UUID $postUUID): void;
 }

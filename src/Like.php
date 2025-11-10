@@ -6,9 +6,7 @@ class Like
 {
     public function __construct(
         private UUID $likeUUID,
-        private ?UUID $postUUID = null,
-        private ?UUID $commentUUID = null,
-        private UUID $likeAuthorUUID
+        private Person $likeAuthor
     ){}
 
     public function getLikeUUID(): UUID
@@ -16,18 +14,8 @@ class Like
         return $this->likeUUID;
     }
 
-    public function getPostUUID(): UUID
+    public function getLikePerson(): Person
     {
-        return $this->postUUID;
-    }
-
-    public function getCommentUUID(): UUID
-    {
-        return $this->commentUUID;
-    }
-
-    public function getLikeAuthorUUID(): UUID
-    {
-        return $this->likeAuthorUUID;
+        return $this->likeAuthor;
     }
 }

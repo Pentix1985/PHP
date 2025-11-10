@@ -2,12 +2,12 @@
 
 namespace Project\Repositories;
 
-use Project\Like;
+use Project\CommentLike;
 use Project\UUID;
 
 interface LikesCommentRepositoryInterface
 {
-    public function saveLike(Like $like): void;
+    public function saveLike(CommentLike $like): void;
 
     public function getLikesByCommentUuid(UUID $commentUUID): array;
 }
