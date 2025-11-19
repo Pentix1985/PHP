@@ -2,7 +2,7 @@
 
 namespace Project\Exceptions;
 
-class UserAlreadyExistException extends \Exception
+class UserAlreadyExistException extends AppException
 {
 
 }

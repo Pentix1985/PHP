@@ -25,6 +25,7 @@ class DummyUsersRepository implements UsersRepositoryInterface
         return new Person(
             UUID::random(),
             "user123",
+            'password',
             new Name("first", "last")
         );
     }

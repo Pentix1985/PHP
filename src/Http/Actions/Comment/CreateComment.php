@@ -6,37 +6,28 @@ use Project\Comment;
 use Project\Exceptions\HttpException;
 use Project\Exceptions\InvalidArgumentException;
 use Project\Exceptions\PostNotFoundException;
-use Project\Exceptions\UserNotFoundException;
 use Project\Http\Actions\ActionsInterface;
+use Project\Http\Auth\AuthenticationInterface;
 use Project\Http\ErrorResponse;
 use Project\Http\Request;
 use Project\Http\Response;
 use Project\Http\SuccessfulResponse;
 use Project\Repositories\CommentsRepositoryInterface;
 use Project\Repositories\PostsRepositoryInterface;
-use Project\Repositories\UsersRepositoryInterface;
 use Project\UUID;
+use Psr\Log\LoggerInterface;
 
 class CreateComment implements ActionsInterface
 {
     public function __construct(
         private CommentsRepositoryInterface $commentsRepository,
-        private PostsRepositoryInterface $postsRepository,
-        private UsersRepositoryInterface $usersRepository
+        private PostsRepositoryInterface    $postsRepository,
+        private AuthenticationInterface     $identification,
+        private LoggerInterface             $logger
     ){}
     public function handle(Request $request): Response
     {
-        try {
-            $commentAuthorUUID = new UUID($request->jsonBodyField('comment_author_uuid'));
-        } catch (HttpException | InvalidArgumentException $e) {
-            return new ErrorResponse($e->getMessage());
-        }
-
-        try {
-            $user = $this->usersRepository->getPersonByUUID($commentAuthorUUID);
-        } catch (UserNotFoundException $e) {
-            return new ErrorResponse($e->getMessage());
-        }
+        $author = $this->identification->user($request);
 
         try {
             $postUUID = new UUID($request->jsonBodyField('post_uuid'));
@@ -61,7 +52,7 @@ class CreateComment implements ActionsInterface
         try {
             $comment = new Comment(
                 $newCommentUuid,
-                $user,
+                $author,
                 $post,
                 $commentText
             );
@@ -70,6 +61,8 @@ class CreateComment implements ActionsInterface
         }
 
         $this->commentsRepository->saveComment($comment);
+
+        $this->logger->info("Comment created: $newCommentUuid");
 
         return new SuccessfulResponse([
             'uuid' => (string)$newCommentUuid,

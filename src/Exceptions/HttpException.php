@@ -2,7 +2,7 @@
 
 namespace Project\Exceptions;
 
-class HttpException extends \Exception
+class HttpException extends AppException
 {
 
 }

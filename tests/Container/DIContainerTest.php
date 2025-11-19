@@ -98,4 +98,28 @@ class DIContainerTest extends TestCase
             $object
         );
     }
+
+    public function testIsHasReturnTrue(): void
+    {
+        $container = new DIContainer();
+
+        $container->bind(
+            SomeClassWithoutDependencies::class,
+            new SomeClassWithoutDependencies()
+        );
+
+        $this->assertTrue($container->has(SomeClassWithoutDependencies::class));
+    }
+
+    public function testIsHasReturnFalse(): void
+    {
+        $container = new DIContainer();
+
+        $container->bind(
+            SomeClassWithoutDependencies::class,
+            new SomeClassWithoutDependencies()
+        );
+
+        $this->assertFalse($container->has(SomeClassWithDependencies::class));
+    }
 }

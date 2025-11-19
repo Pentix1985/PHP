@@ -5,25 +5,25 @@ namespace Project\Http\Actions\Like;
 use Project\Exceptions\HttpException;
 use Project\Exceptions\InvalidArgumentException;
 use Project\Exceptions\PostNotFoundException;
-use Project\Exceptions\UserNotFoundException;
 use Project\Http\Actions\ActionsInterface;
+use Project\Http\Auth\TokenAuthenticationInterface;
 use Project\Http\ErrorResponse;
 use Project\Http\Request;
 use Project\Http\Response;
 use Project\Http\SuccessfulResponse;
-use Project\Like;
 use Project\PostLike;
 use Project\Repositories\LikesPostRepositoryInterface;
 use Project\Repositories\PostsRepositoryInterface;
-use Project\Repositories\UsersRepositoryInterface;
 use Project\UUID;
+use Psr\Log\LoggerInterface;
 
 class AddPostLike implements ActionsInterface
 {
     public function __construct(
-        private PostsRepositoryInterface $postsRepository,
-        private UsersRepositoryInterface $usersRepository,
-        private LikesPostRepositoryInterface $likesPostRepository
+        private PostsRepositoryInterface     $postsRepository,
+        private LikesPostRepositoryInterface $likesPostRepository,
+        private TokenAuthenticationInterface $authentication,
+        private LoggerInterface              $logger
     ){}
 
     /**
@@ -34,16 +34,15 @@ class AddPostLike implements ActionsInterface
     public function handle(Request $request): Response
     {
         try {
-            $authorUuid = new UUID($request->jsonBodyField('like_author_uuid'));
+            $author = $this->authentication->user($request);
             $postUuid = new UUID($request->jsonBodyField('post_uuid'));
         } catch (HttpException | InvalidArgumentException $e) {
             return new ErrorResponse($e->getMessage());
         }
 
         try {
-            $person = $this->usersRepository->getPersonByUUID($authorUuid);
             $post = $this->postsRepository->getPostByUUID($postUuid);
-        } catch (UserNotFoundException | PostNotFoundException $e) {
+        } catch (PostNotFoundException $e) {
             return new ErrorResponse($e->getMessage());
         }
 
@@ -54,7 +53,7 @@ class AddPostLike implements ActionsInterface
         }
 
 
-        $isPersonAlreadyLikePost = $this->findPersonLikeAtPosts($likesPostByPostUUID, $authorUuid);
+        $isPersonAlreadyLikePost = $this->findPersonLikeAtPosts($likesPostByPostUUID, $author->getUUID());
 
         if ($isPersonAlreadyLikePost) {
             return new ErrorResponse("Post already liked");
@@ -65,7 +64,7 @@ class AddPostLike implements ActionsInterface
         try {
             $like = new PostLike(
                 $newLikeUuid,
-                $person,
+                $author,
                 $post,
             );
         } catch (HttpException $e) {
@@ -73,6 +72,8 @@ class AddPostLike implements ActionsInterface
         }
 
         $this->likesPostRepository->savePostLike($like);
+
+        $this->logger->info("Post like created: $newLikeUuid");
 
         return new SuccessfulResponse([
             'uuid' => (string)$newLikeUuid,

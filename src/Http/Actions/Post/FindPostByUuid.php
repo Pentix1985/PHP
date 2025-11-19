@@ -11,11 +11,13 @@ use Project\Http\Response;
 use Project\Http\SuccessfulResponse;
 use Project\Repositories\PostsRepositoryInterface;
 use Project\UUID;
+use Psr\Log\LoggerInterface;
 
 class FindPostByUuid implements ActionsInterface
 {
     public function __construct(
-        private PostsRepositoryInterface $postsRepository
+        private PostsRepositoryInterface $postsRepository,
+        private LoggerInterface $logger
     ){}
 
     public function handle(Request $request): Response
@@ -29,6 +31,7 @@ class FindPostByUuid implements ActionsInterface
         try {
             $post = $this->postsRepository->getPostByUUID(new UUID($postUUID));
         } catch (PostNotFoundException $e) {
+            $this->logger->warning('Post not found', ['post_uuid' => $postUUID]);
             return new ErrorResponse($e->getMessage());
         }
 

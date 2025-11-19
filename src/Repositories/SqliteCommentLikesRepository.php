@@ -105,7 +105,7 @@ class SqliteCommentLikesRepository implements LikesCommentRepositoryInterface
                 new Post(
                     new UUID($value['comment_post_uuid']),
                     new Person(
-                        $value['post_author_uuid'],
+                        new UUID($value['post_author_uuid']),
                         $value['post_author_username'],
                         new Name(
                             $value['post_author_first_name'],

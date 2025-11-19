@@ -1,6 +1,8 @@
 <?php
 
 use Project\Exceptions\AppException;
+use Project\Http\Actions\Auth\LogIn;
+use Project\Http\Actions\Auth\LogOut;
 use Project\Http\Actions\Comment\CreateComment;
 use Project\Http\Actions\Comment\FindCommentByUuid;
 use Project\Http\Actions\Like\AddCommentLike;
@@ -14,6 +16,7 @@ use Project\Http\Actions\Post\FindPostByUuid;
 use Project\Http\ErrorResponse;
 use Project\Http\Request;
 use Project\Exceptions\HttpException;
+use Psr\Log\LoggerInterface;
 
 $container = require __DIR__ . '/bootstrap.php';
 
@@ -23,16 +26,19 @@ $request = new Request(
     file_get_contents('php://input'),
 );
 
+$logger = $container->get(LoggerInterface::class);
+
 try {
     $path = $request->path();
-} catch (HttpException) {
+} catch (HttpException $e) {
+    $logger->warning($e->getMessage());
     (new ErrorResponse)->send();
     return;
 }
 
 try {
     $method = $request->method();
-} catch (HttpException) {
+} catch (HttpException $e) {
     (new ErrorResponse)->send();
     return;
 }
@@ -47,6 +53,8 @@ $routes = [
         '/comments/show' => FindCommentByUuid::class,
     ],
     'POST' => [
+        '/logout' => LogOut::class,
+        '/login' => LogIn::class,
         '/users/create' => CreatePerson::class,
         '/posts/create' => CreatePost::class,
         '/comments/create' => CreateComment::class,
@@ -61,11 +69,9 @@ $routes = [
     ]
 ];
 
-if (!array_key_exists($method, $routes)) {
-    (new ErrorResponse("Route not found: $method $path"))->send();
-    return;
-}
-if (!array_key_exists($path, $routes[$method])) {
+if (!array_key_exists($method, $routes) || !array_key_exists($path, $routes[$method])) {
+    $message = "Route not found: $method $path";
+    $logger->notice($message);
     (new ErrorResponse("Route not found: $method $path"))->send();
     return;
 }
@@ -75,11 +81,13 @@ $actionClassName = $routes[$method][$path];
 
 // С помощью контейнера
 // создаём объект нужного действия
-$action = $container->get($actionClassName);
 
 try {
+    $action = $container->get($actionClassName);
     $response = $action->handle($request);
 } catch (AppException $e) {
-    (new ErrorResponse($e->getMessage()))->send();
+    $logger->error($e->getMessage(), ['exception' => $e]);
+    (new ErrorResponse)->send();
+    return;
 }
 $response->send();

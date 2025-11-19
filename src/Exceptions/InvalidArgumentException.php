@@ -2,7 +2,7 @@
 
 namespace Project\Exceptions;
 
-class InvalidArgumentException extends \Exception
+class InvalidArgumentException extends AppException
 {
 
 }

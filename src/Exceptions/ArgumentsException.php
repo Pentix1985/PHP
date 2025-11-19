@@ -2,7 +2,7 @@
 
 namespace Project\Exceptions;
 
-class ArgumentsException extends \Exception
+class ArgumentsException extends AppException
 {
 
 }

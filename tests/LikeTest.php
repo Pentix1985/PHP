@@ -3,12 +3,20 @@
 use PHPUnit\Framework\TestCase;
 use Project\Person;
 use Project\UUID;
+use ProjectTests\Helper\TestUtils;
 
 class LikeTest extends TestCase
 {
+    private $utils;
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->utils = new TestUtils();
+    }
     public function testIsGetLikeUUIDReturnUUID(): void
     {
-        $like = getSomeLike();
+        $like = $this->utils->getSomeLike();
 
         $likeUUID = $like->getLikeUUID();
 
@@ -17,7 +25,7 @@ class LikeTest extends TestCase
 
     public function testIsGetLikePersonReturnPerson(): void
     {
-        $like = getSomeLike();
+        $like = $this->utils->getSomeLike();
 
         $likePerson = $like->getLikePerson();
 

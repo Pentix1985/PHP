@@ -49,16 +49,17 @@ class SqliteUsersRepository implements UsersRepositoryInterface
         // Подготавливаем запрос
         $statement = $this->connection->prepare(
             'INSERT INTO 
-                        users (uuid, username, first_name, last_name)
+                        users (uuid, username, password, first_name, last_name)
                     VALUES 
-                        (:uuid, :username, :first_name, :last_name)'
+                        (:uuid, :username, :password, :first_name, :last_name)'
         );
         // Выполняем запрос с конкретными значениями
         $statement->execute([
             ':first_name' => $user->getFullName()->getFirstName(),
             ':last_name' => $user->getFullName()->getLastName(),
             ':uuid' => (string)$user->getUUID(),
-            ':username' => $user->getPersonName()
+            ':username' => $user->getPersonName(),
+            ':password' => $user->getHashedPassword(),
         ]);
     }
 
@@ -97,6 +98,7 @@ class SqliteUsersRepository implements UsersRepositoryInterface
         return new Person(
             new UUID($result['uuid']),
             $result['username'],
+            $result['password'],
             new Name($result['first_name'], $result['last_name'])
         );
     }
@@ -134,6 +136,7 @@ class SqliteUsersRepository implements UsersRepositoryInterface
         return new Person(
             new UUID($result['uuid']),
             $result['username'],
+            $result['password'],
             new Name($result['first_name'], $result['last_name'])
         );
     }

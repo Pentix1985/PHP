@@ -2,3 +2,4 @@
 /.idea/
 /coverage_report/
 /.phpunit.result.cache
+.env

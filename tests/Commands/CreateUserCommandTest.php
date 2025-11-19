@@ -2,6 +2,7 @@
 
 namespace ProjectTests\Commands;
 
+use ProjectTests\DummyLogger;
 use PHPUnit\Framework\TestCase;
 use Project\Commands\Arguments;
 use Project\Commands\CreatePersonCommand;
@@ -26,14 +27,15 @@ class CreateUserCommandTest extends TestCase
         // У команды одна зависимость - UsersRepositoryInterface
         $command = new CreatePersonCommand(
         // здесь должна быть реализация UsersRepositoryInterface
-            new DummyUsersRepository()
+            new DummyUsersRepository(),
+            new DummyLogger()
         );
         // Описываем тип ожидаемого исключения
         $this->expectException(CommandException::class);
         // и его сообщение
         $this->expectExceptionMessage('User already exists: Ivan');
         // Запускаем команду с аргументами
-        $command->handle(new Arguments(['username' => 'Ivan']));
+        $command->handle(new Arguments(['username' => 'Ivan', 'password' => 'password']));
     }
 
     private function makeUsersRepository(): UsersRepositoryInterface
@@ -155,5 +157,19 @@ class CreateUserCommandTest extends TestCase
         // Проверяем утверждение относительно мока,
         // а не утверждение относительно команды
         $this->assertTrue($usersRepository->wasCalled());
+    }
+
+    public function testItRequiresPassword(): void {
+        $command = new CreatePersonCommand(
+            $this->makeUsersRepository(),
+            new DummyLogger()
+        );
+
+        $this->expectException(ArgumentsException::class);
+        $this->expectExceptionMessage('No such argument: password');
+
+        $command->handle(new Arguments([
+            'username' => 'Ivan',
+        ]));
     }
 }

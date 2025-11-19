@@ -2,44 +2,42 @@
 
 namespace Project\Http\Actions\Like;
 
-use Project\Comment;
 use Project\CommentLike;
 use Project\Exceptions\CommentNotFoundException;
 use Project\Exceptions\HttpException;
 use Project\Exceptions\InvalidArgumentException;
-use Project\Exceptions\UserNotFoundException;
 use Project\Http\Actions\ActionsInterface;
+use Project\Http\Auth\AuthenticationInterface;
 use Project\Http\ErrorResponse;
 use Project\Http\Request;
 use Project\Http\Response;
 use Project\Http\SuccessfulResponse;
-use Project\Like;
-use Project\Person;
 use Project\Repositories\CommentsRepositoryInterface;
 use Project\Repositories\LikesCommentRepositoryInterface;
 use Project\Repositories\UsersRepositoryInterface;
 use Project\UUID;
+use Psr\Log\LoggerInterface;
 
 class AddCommentLike implements ActionsInterface
 {
     public function __construct(
-        private UsersRepositoryInterface $usersRepository,
-        private CommentsRepositoryInterface $commentsRepository,
-        private LikesCommentRepositoryInterface $likesRepository
+        private CommentsRepositoryInterface     $commentsRepository,
+        private LikesCommentRepositoryInterface $likesRepository,
+        private AuthenticationInterface         $identification,
+        private LoggerInterface                 $logger
     ){}
     public function handle(Request $request): Response
     {
         try {
-            $authorUuid = new UUID($request->jsonBodyField('like_author_uuid'));
+            $person = $this->identification->user($request);
             $commentUuid = new UUID($request->jsonBodyField('comment_uuid'));
         } catch (HttpException | InvalidArgumentException $e) {
             return new ErrorResponse($e->getMessage());
         }
 
         try {
-            $person = $this->usersRepository->getPersonByUUID($authorUuid);
             $comment = $this->commentsRepository->getCommentByUUID($commentUuid);
-        } catch (UserNotFoundException | CommentNotFoundException $e) {
+        } catch (CommentNotFoundException $e) {
             return new ErrorResponse($e->getMessage());
         }
 
@@ -49,19 +47,7 @@ class AddCommentLike implements ActionsInterface
             return new ErrorResponse($e->getMessage());
         }
 
-        $isPersonAlreadyLikeComment = $this->findPersonLikeAtComment($likesCommentByCommentUUID, $authorUuid);
-
-        if ($isPersonAlreadyLikeComment) {
-            return new ErrorResponse("Comment already liked");
-        }
-
-        try {
-            $likesCommentByCommentUUID = $this->likesRepository->getLikesByCommentUuid($commentUuid);
-        } catch (CommentNotFoundException $e) {
-            return new ErrorResponse($e->getMessage());
-        }
-
-        $isPersonAlreadyLikeComment = $this->findPersonLikeAtComment($likesCommentByCommentUUID, $authorUuid);
+        $isPersonAlreadyLikeComment = $this->findPersonLikeAtComment($likesCommentByCommentUUID, $person->getUUID());
 
         if ($isPersonAlreadyLikeComment) {
             return new ErrorResponse("Comment already liked");
@@ -81,6 +67,8 @@ class AddCommentLike implements ActionsInterface
 
         $this->likesRepository->saveLike($like);
 
+        $this->logger->info("Comment like created: $newLikeUuid");
+
         return new SuccessfulResponse([
             'uuid' => (string)$newLikeUuid,
         ]);
@@ -89,7 +77,7 @@ class AddCommentLike implements ActionsInterface
     private function findPersonLikeAtComment(array $likesByCommentUUID, UUID $authorUuid): bool {
         $isCommentLikedByPerson = false;
         foreach ($likesByCommentUUID as $like) {
-            if ((string)$like->getLikeAuthorUUID() === (string)$authorUuid) {
+            if ($like->getLikePerson()->getUUIDString() === (string)$authorUuid) {
                 $isCommentLikedByPerson = true;
                 break;
             }

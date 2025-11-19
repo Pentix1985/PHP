@@ -7,21 +7,22 @@ use Project\Name;
 use Project\Person;
 use Project\Post;
 use Project\UUID;
+use ProjectTests\Helper\TestUtils;
 
 class PostTest extends TestCase
 {
+    private $utils;
+    public function __construct()
+    {
+        parent::__construct();
+        $this->utils = new TestUtils();
+    }
+
     public function testIsPostToStringReturnCorrectString(): void
     {
         $post = new Post(
             UUID::random(),
-            new Person(
-                UUID::random(),
-                'John Doe',
-                new Name(
-                    'Ivan',
-                    'Pozdnakov'
-                ),
-            ),
+            $this->utils->getSomePerson(),
             'TitlePost',
             'PostText'
         );
@@ -59,14 +60,7 @@ class PostTest extends TestCase
         $postUUID = UUID::random();
         $post = new Post(
             $postUUID,
-            new Person(
-                UUID::random(),
-                'John Doe',
-                new Name(
-                    'Ivan',
-                    'Pozdnakov'
-                ),
-            ),
+            $this->utils->getSomePerson(),
             'TitlePost',
             'PostText'
         );
@@ -82,14 +76,7 @@ class PostTest extends TestCase
         $postUUID = UUID::random();
         $post = new Post(
             $postUUID,
-            new Person(
-                UUID::random(),
-                'John Doe',
-                new Name(
-                    'Ivan',
-                    'Pozdnakov'
-                ),
-            ),
+            $this->utils->getSomePerson(),
             'TitlePost',
             'PostText'
         );
@@ -98,18 +85,11 @@ class PostTest extends TestCase
         $this->assertSame((string)$postUUID, $result);
     }
 
-    public function testIsGetTitleReturnPostTtitle(): void
+    public function testIsGetTitleReturnPostTitle(): void
     {
         $post = new Post(
             UUID::random(),
-            new Person(
-                UUID::random(),
-                'John Doe',
-                new Name(
-                    'Ivan',
-                    'Pozdnakov'
-                ),
-            ),
+            $this->utils->getSomePerson(),
             'TitlePost',
             'PostText'
         );
@@ -123,14 +103,7 @@ class PostTest extends TestCase
     {
         $post = new Post(
             UUID::random(),
-            new Person(
-                UUID::random(),
-                'John Doe',
-                new Name(
-                    'Ivan',
-                    'Pozdnakov'
-                ),
-            ),
+            $this->utils->getSomePerson(),
             'TitlePost',
             'PostText'
         );

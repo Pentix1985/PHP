@@ -12,11 +12,13 @@ use Project\Http\Response;
 use Project\Http\SuccessfulResponse;
 use Project\Repositories\CommentsRepositoryInterface;
 use Project\UUID;
+use Psr\Log\LoggerInterface;
 
 class FindCommentByUuid implements ActionsInterface
 {
     public function __construct(
-       private CommentsRepositoryInterface $commentsRepository,
+        private CommentsRepositoryInterface $commentsRepository,
+        private LoggerInterface $logger
     ){}
     public function handle(Request $request): Response
     {
@@ -29,6 +31,7 @@ class FindCommentByUuid implements ActionsInterface
         try {
             $comment = $this->commentsRepository->getCommentByUUID(new UUID($commentUUID));
         } catch (CommentNotFoundException | InvalidArgumentException $e) {
+            $this->logger->warning('Comment not found', ['comment_uuid' => $commentUUID]);
             return new ErrorResponse($e->getMessage());
         }
 

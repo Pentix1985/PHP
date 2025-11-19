@@ -2,7 +2,7 @@
 
 namespace Project\Exceptions;
 
-class CommentNotFoundException extends \Exception
+class CommentNotFoundException extends AppException
 {
 
 }

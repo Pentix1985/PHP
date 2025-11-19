@@ -2,7 +2,7 @@
 
 namespace Project\Exceptions;
 
-class CommandException extends \Exception
+class CommandException extends AppException
 {
 
 }
