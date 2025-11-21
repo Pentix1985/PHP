@@ -14,6 +14,7 @@ class PersonTest extends TestCase
         $person = new Person(
             UUID::random(),
             'Person MEGANAME',
+            hash('sha256', (string)UUID::random() . 'some_password'),
             new Name(
                 'Ivan',
                 'Petrov'
@@ -30,6 +31,7 @@ class PersonTest extends TestCase
         $person = new Person(
             $uuidString,
             'Person MEGANAME',
+            hash('sha256', (string)UUID::random() . 'some_password'),
             new Name(
                 'Ivan',
                 'Petrov'
@@ -47,6 +49,7 @@ class PersonTest extends TestCase
         $person = new Person(
             $uuid,
             'Person MEGANAME',
+            hash('sha256', (string)UUID::random() . 'some_password'),
             new Name(
                 'Ivan',
                 'Petrov'
@@ -63,6 +66,7 @@ class PersonTest extends TestCase
         $person = new Person(
             UUID::random(),
             'Person MEGANAME',
+            hash('sha256', (string)UUID::random() . 'some_password'),
             new Name(
                 'Ivan',
                 'Petrov'
@@ -73,11 +77,31 @@ class PersonTest extends TestCase
         $this->assertInstanceOf(Name::class, $result);
     }
 
+    public function testIsPersonGetFullNameReturnFirstNameAndLastName(): void
+    {
+        $person = new Person(
+            UUID::random(),
+            'Person MEGANAME',
+            hash('sha256', (string)UUID::random() . 'some_password'),
+            new Name(
+                'Ivan',
+                'Petrov'
+            )
+        );
+
+        $firstName = $person->getFullName()->getFirstName();
+        $lastName = $person->getFullName()->getLastName();
+
+        $this->assertSame($firstName, 'Ivan');
+        $this->assertSame($lastName, 'Petrov');
+    }
+
     public function testIsPersonToStringReturnFullName(): void
     {
         $person = new Person(
             UUID::random(),
             'Person MEGANAME',
+            hash('sha256', (string)UUID::random() . 'some_password'),
             new Name(
                 'Ivan',
                 'Petrov'
@@ -87,5 +111,39 @@ class PersonTest extends TestCase
         $result = $person->__toString();
 
         $this->assertSame($result, 'Ivan Petrov');
+    }
+
+    public function testIsPersonGetHashedPassword(): void
+    {
+        $uuid = UUID::random();
+        $hash = hash('sha256', $uuid . 'some_password');
+        $person = new Person(
+            UUID::random(),
+            'Person MEGANAME',
+            $hash,
+            new Name(
+                'Ivan',
+                'Petrov'
+            )
+        );
+
+        $this->assertSame($hash, $person->getHashedPassword());
+    }
+
+    public function testIsHashReturnHash(): void
+    {
+        $uuid = UUID::random();
+        $hash = hash('sha256', $uuid . 'some_password');
+        $person = new Person(
+            UUID::random(),
+            'Person MEGANAME',
+            $hash,
+            new Name(
+                'Ivan',
+                'Petrov'
+            )
+        );
+
+        $this->assertIsBool($person->checkPassword('some_password'));
     }
 }

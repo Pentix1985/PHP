@@ -1,5 +1,9 @@
 <?php
 
+use Faker\Provider\ru_RU\Internet;
+use Faker\Provider\Lorem;
+use Faker\Provider\ru_RU\Person;
+use Faker\Provider\ru_RU\Text;
 use Monolog\Handler\StreamHandler;
 use Monolog\Logger;
 use Project\Container\DIContainer;
@@ -114,6 +118,19 @@ $container->bind(
 $container->bind(
     TokenAuthenticationInterface::class,
     BearerTokenAuthentication::class
+);
+
+$faker = new \Faker\Generator();
+
+// Инициализируем необходимые нам виды данных
+$faker->addProvider(new Person($faker));
+$faker->addProvider(new Text($faker));
+$faker->addProvider(new Internet($faker));
+$faker->addProvider(new Lorem($faker));
+
+$container->bind(
+    \Faker\Generator::class,
+    $faker
 );
 
 return $container;

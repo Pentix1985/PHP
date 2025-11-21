@@ -6,31 +6,25 @@ use Project\Person;
 use Project\Post;
 use Project\PostLike;
 use Project\UUID;
+use ProjectTests\Helper\TestUtils;
 
 class PostLikeTest extends TestCase
 {
+    private $utils;
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->utils = new TestUtils();
+    }
     public function testIsGetPostReturnPost()
     {
         $postLike = new PostLike(
             UUID::random(),
-            new Person(
-                UUID::random(),
-                'SomeUserName',
-                new Name(
-                    'FirstName',
-                    'LastName'
-                )
-            ),
+            $this->utils->getSomePerson(),
             new Post(
                 UUID::random(),
-                new Person(
-                    UUID::random(),
-                    'SomePostUserName',
-                    new Name(
-                        'FirstNamePost',
-                        'LastNamePost'
-                    )
-                ),
+                $this->utils->getSomePerson(),
                 'Post title',
                 'Post content'
             )

@@ -7,41 +7,27 @@ use Project\Name;
 use Project\Person;
 use Project\Post;
 use Project\UUID;
+use ProjectTests\Helper\TestUtils;
 
 class CommentLikeTest extends TestCase
 {
+    private $utils;
+    public function __construct()
+    {
+        parent::__construct();
+        $this->utils = new TestUtils();
+    }
     public function testIsGetCommentReturnComment(): void
     {
         $commentLike = new CommentLike(
             UUID::random(),
-            new Person(
-               UUID::random(),
-               'SomeCommentLikeUserName',
-                new Name(
-                    'SomeCommentLikeUserFirstName',
-                    'SomeCommentLikeUserLastName'
-                )
-            ),
+            $this->utils->getSomePerson(),
             new Comment(
                 UUID::random(),
-                new Person(
-                    UUID::random(),
-                    'SomeCommentUserName',
-                    new Name(
-                        'SomeCommentUserFirstName',
-                        'SomeCommentUserLastName'
-                    )
-                ),
+                $this->utils->getSomePerson(),
                 new Post(
                     UUID::random(),
-                    new Person(
-                        UUID::random(),
-                        'SomePostUserName',
-                        new Name(
-                            'SomePostUserFirstName',
-                            'SomePostUserLastName'
-                        )
-                    ),
+                    $this->utils->getSomePerson(),
                     'Post Title',
                     'Post text'
                 ),

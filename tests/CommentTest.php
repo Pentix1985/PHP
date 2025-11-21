@@ -56,6 +56,7 @@ class CommentTest extends TestCase
             UUID::random(),
             new Person(
                 $authorUUID,
+                hash('sha256', (string)UUID::random() . 'some_password'),
                 'User nickname',
                 $this->utils->getSomeName()
 

@@ -30,6 +30,7 @@ class TestUtils
     {
         return new Person(
             UUID::random(),
+            hash('sha256', (string)UUID::random() . 'some_password'),
             $this->faker->userName(),
             $this->getSomeName(),
         );

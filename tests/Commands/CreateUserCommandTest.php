@@ -73,13 +73,12 @@ class CreateUserCommandTest extends TestCase
     public function testItRequiresLastName(): void
     {
         // Передаём в конструктор команды объект, возвращаемый нашей функцией
-        $command = new CreatePersonCommand($this->makeUsersRepository());
+        $command = new CreatePersonCommand($this->makeUsersRepository(), new DummyLogger());
         $this->expectException(ArgumentsException::class);
         $this->expectExceptionMessage('No such argument: last_name');
         $command->handle(new Arguments([
             'username' => 'Ivan',
-            // Нам нужно передать имя пользователя,
-            // чтобы дойти до проверки наличия фамилии
+            'password' => 'some_password',
             'first_name' => 'Ivan',
         ]));
     }
@@ -92,10 +91,13 @@ class CreateUserCommandTest extends TestCase
     public function testItRequiresFirstName(): void
     {
         // Вызываем ту же функцию
-        $command = new CreatePersonCommand($this->makeUsersRepository());
+        $command = new CreatePersonCommand($this->makeUsersRepository(), new DummyLogger());
         $this->expectException(ArgumentsException::class);
         $this->expectExceptionMessage('No such argument: first_name');
-        $command->handle(new Arguments(['username' => 'Ivan']));
+        $command->handle(new Arguments([
+            'username' => 'Ivan',
+            'password' => 'some_password',
+        ]));
     }
 
     // Тест, проверяющий, что команда сохраняет пользователя в репозитории
@@ -147,10 +149,11 @@ class CreateUserCommandTest extends TestCase
             }
         };
         // Передаём наш мок в команду
-        $command = new CreatePersonCommand($usersRepository);
+        $command = new CreatePersonCommand($usersRepository, new DummyLogger());
         // Запускаем команду
         $command->handle(new Arguments([
             'username' => 'Ivan',
+            'password' => 'some_password',
             'first_name' => 'Ivan',
             'last_name' => 'Nikitin',
         ]));

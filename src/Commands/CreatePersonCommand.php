@@ -49,31 +49,6 @@ class CreatePersonCommand
         $this->logger->info("User created: " . $user->getUUID());
     }
 
-    private function parseRawInput(array $rawInput): array
-    {
-        $input = [];
-        foreach ($rawInput as $argument) {
-            $parts = explode('=', $argument);
-            if (count($parts) !== 2) {
-                continue;
-            }
-            $input[$parts[0]] = $parts[1];
-        }
-        foreach (['username', 'first_name', 'last_name'] as $argument) {
-            if (!array_key_exists($argument, $input)) {
-                throw new CommandException(
-                    "No required argument provided: $argument"
-                );
-            }
-            if (empty($input[$argument])) {
-                throw new CommandException(
-                    "Empty argument provided: $argument"
-                );
-            }
-        }
-        return $input;
-    }
-
     private function userExists(string $personName): bool
     {
         try {

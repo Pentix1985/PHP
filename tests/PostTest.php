@@ -40,6 +40,7 @@ class PostTest extends TestCase
             new Person(
                 $authorUUID,
                 'John Doe',
+                hash('sha256', (string)UUID::random() . 'some_password'),
                 new Name(
                     'Ivan',
                     'Pozdnakov'
